@@ -27,7 +27,7 @@ header p{margin:8px 0 0;max-width:46ch}
 .tag .num{font-size:clamp(40px,8vw,60px);white-space:nowrap}.tag small{font-size:15px;font-weight:500}
 @media(max-width:560px){header .w{grid-template-columns:minmax(0,1fr)}.tag{justify-self:start}}
 </style>
-<header><div class="w"><div><h1>Compras do Ano Novo</h1><p>Virada do dia 31. O que um muda aparece pra todo mundo. Marca, acrescenta e comenta à vontade.</p><button id="ir" style="background:#21110d;color:#fff;margin-top:12px">Recados da família</button></div>
+<header><div class="w"><div><h1>Compras do Ano Novo</h1><p>Virada do dia 31. Marca o que vai comprar e tira o que não interessa.</p><button id="ir" style="background:#21110d;color:#fff;margin-top:12px">Anotações</button></div>
 <div class="tag"><small>Total da lista</small><div class="num" id="total">R$ 0</div><small id="saldo"></small></div></div></header>
 <style>
 #bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 0}
@@ -38,7 +38,7 @@ header p{margin:8px 0 0;max-width:46ch}
 .trilho{height:8px;background:var(--line);width:100%;border-radius:4px;overflow:hidden}.trilho i{display:block;height:100%;width:0;background:var(--red)}
 </style>
 <div id="bar"><div class="w"><div class="modo" role="group" aria-label="Modo"><button id="m0" aria-pressed="true">Escolher</button><button id="m1" aria-pressed="false">No mercado</button></div>
-<input id="busca" type="search" placeholder="Procurar item" aria-label="Procurar item"><span id="res" aria-live="polite"></span><div class="trilho" id="tr" hidden><i></i></div></div></div>
+<input id="busca" type="search" placeholder="Procurar item" aria-label="Procurar item"><label id="sl"><input type="checkbox" id="so">Só marcados</label><span id="res" aria-live="polite"></span><div class="trilho" id="tr" hidden><i></i></div></div></div>
 <div id="aviso"><div class="w"><p id="avt">Carregando a lista…</p></div></div>
 <style>
 #lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px 36px;padding-block:24px;align-items:start}
@@ -58,13 +58,17 @@ h2{font-size:28px;display:flex;justify-content:space-between;gap:12px;border-bot
 .pn{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:12px;display:grid;gap:10px;margin:4px 0 8px}
 .cms{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cms li{overflow-wrap:break-word}.cms b{margin-right:6px}.cms small{color:var(--dim)}
 .cms button{min-height:32px;padding:0 8px;background:none;text-decoration:underline;font-weight:400;font-size:14px}
+.aj .tr{width:auto;padding:0 12px;font-size:15px;margin-left:auto}.aj .cm{margin-left:0}
+h2{flex-wrap:wrap}h2 div{display:flex;gap:12px;align-items:center;flex:none;margin-left:auto}.ts{font:500 15px Barlow,system-ui,sans-serif;background:none;text-decoration:underline;padding:0 4px;color:var(--dim)}
+#bar label{display:flex;align-items:center;gap:8px;min-height:44px}#bar input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#cf1420;margin:0}
+#fora{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}#fora button{background:var(--bg)}
 .ln{display:flex;gap:8px}.ln button{flex:none}
 #rec{background:var(--y);color:#21110d;padding:24px 0}#rec h2{border:0;margin-bottom:10px}#rec .cms small{color:#21110d}#rec input{background:#fff;color:#21110d}#rec .cms{margin-bottom:12px}
 #porta{position:fixed;inset:0;background:var(--y);color:#21110d;z-index:20;display:grid;place-items:center;padding:16px}
 #porta form{display:block;max-width:420px;width:100%}#porta h2{font-size:44px;border:0;display:block}#porta input{background:#fff;color:#21110d;margin:6px 0 14px}#porta button{width:100%}
 </style>
 <main class="w" id="lista"></main>
-<section id="rec"><div class="w"><h2>Recados da família</h2><ul class="cms" id="rl"></ul><div class="ln"><input id="rt" maxlength="500" placeholder="Escreve um recado ou sugestão" aria-label="Recado"><button class="sec" id="rb" style="background:#21110d;color:#fff">Mandar</button></div></div></section>
+<section id="rec"><div class="w"><h2>Anotações</h2><ul class="cms" id="rl"></ul><div class="ln"><input id="rt" maxlength="500" placeholder="Escreve uma anotação" aria-label="Anotação"><button class="sec" id="rb" style="background:#21110d;color:#fff">Mandar</button></div></div></section>
 <style>
 #mais{background:var(--soft);padding:28px 0}#mais h2{border:0}
 form{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr auto;gap:10px;align-items:end;margin:12px 0}
@@ -79,9 +83,10 @@ footer{padding:22px 0 90px;color:var(--dim);font-size:15px}footer p{max-width:70
 <section id="mais"><div class="w"><h2>Faltou alguma coisa?</h2>
 <form id="f"><label>Item<input id="fn" required maxlength="80" autocomplete="off"></label><label>Quantidade<input id="fq" inputmode="decimal" value="1"></label><label>Preço de cada (R$)<input id="fp" inputmode="decimal" placeholder="opcional"></label><label>Seção<select id="fc"></select></label><button class="pri">Colocar na lista</button></form>
 <details><summary>Colar várias sugestões do grupo</summary><label>Um item por linha<textarea id="ft" rows="4"></textarea></label><button class="sec" id="fb" style="margin-top:8px">Colocar todos na seção escolhida acima</button></details>
+<details id="fd"><summary id="fs"></summary><div id="fora"></div></details>
 <div class="ac"><label>Orçamento (R$)<input id="orc" inputmode="decimal" style="width:130px"></label><button class="sec" id="cp">Copiar lista pro WhatsApp</button><button class="sec" id="tn">Trocar meu nome</button></div>
 </div></section>
 <footer><div class="w"><p>Os preços são de referência, vistos em ofertas de novembro e dezembro de 2026, ou estimativas. No mercado, troca pelo preço da prateleira que o total se ajusta. Item com “quem leva” preenchido não entra na soma.</p></div></footer>
 <div id="porta" hidden><form id="pf"><h2>Compras do Ano Novo</h2><p id="pm">Diz teu nome pra família saber quem mudou o quê.</p><div id="pc" hidden><label>Código da família<input id="pk" autocomplete="off" autocapitalize="none"></label></div><label>Teu nome<input id="pn" required maxlength="30" autocomplete="given-name"></label><button class="pri">Entrar</button></form></div>
 <div id="to" role="status" hidden><span></span><button id="un">Desfazer</button></div>
-<script src="app.js"></script></body></html>
+<script src="app.js?v=2"></script></body></html>
